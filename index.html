@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weighted Decision Matrix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-black text-neutral-100 p-8 min-h-screen flex flex-col justify-between">
+    <div class="max-w-5xl mx-auto w-full flex-grow">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 border-b border-neutral-800 pb-4">
+            <h1 id="ui-title" class="text-3xl font-bold tracking-tight text-white">Weighted Decision Matrix</h1>
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-neutral-900 border border-neutral-700 text-neutral-200 rounded p-2 text-sm focus:outline-none focus:ring-1 focus:ring-white cursor-pointer">
+                    <option value="en">English</option>
+                    <option value="fr">Français</option>
+                    <option value="ar">العربية</option>
+                </select>
+                <button id="ui-help-btn" onclick="openHelpModal()" class="bg-neutral-900 border border-neutral-700 text-neutral-200 hover:bg-neutral-800 hover:text-white px-4 py-2 rounded-md text-sm font-semibold transition-colors">
+                    Help Guide
+                </button>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="bg-neutral-900 border border-neutral-800 p-6 rounded-lg shadow-md">
+                <h2 id="ui-criteria-header" class="text-xl font-semibold mb-4 text-neutral-200">Add Criteria & Weights</h2>
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="crit-name" placeholder="Add criteria" class="bg-neutral-800 border border-neutral-700 text-white placeholder-neutral-500 p-2 rounded w-1/2 focus:outline-none focus:ring-1 focus:ring-white text-start">
+                    <input type="number" id="crit-weight" placeholder="Weight" min="1" class="bg-neutral-800 border border-neutral-700 text-white placeholder-neutral-500 p-2 rounded w-1/4 focus:outline-none focus:ring-1 focus:ring-white text-start">
+                    <button id="ui-criteria-add-btn" onclick="addCriterion()" class="bg-white text-black px-4 py-2 rounded hover:bg-neutral-200 transition-colors w-1/4 font-semibold">Add</button>
+                </div>
+                <ul id="criteria-list" class="space-y-2"></ul>
+            </div>
+
+            <div class="bg-neutral-900 border border-neutral-800 p-6 rounded-lg shadow-md">
+                <h2 id="ui-options-header" class="text-xl font-semibold mb-4 text-neutral-200">Add Options</h2>
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="option-name" placeholder="e.g., Option A" class="bg-neutral-800 border border-neutral-700 text-white placeholder-slate-500 p-2 rounded flex-grow focus:outline-none focus:ring-1 focus:ring-white text-start">
+                    <button id="ui-options-add-btn" onclick="addOption()" class="bg-white text-black px-4 py-2 rounded hover:bg-neutral-200 transition-colors font-semibold">Add Option</button>
+                </div>
+                <ul id="options-list" class="space-y-2"></ul>
+            </div>
+        </div>
+
+        <div class="bg-neutral-900 border border-neutral-800 p-6 rounded-lg shadow-md mb-8">
+            <h2 id="ui-matrix-header-title" class="text-xl font-semibold mb-4 text-neutral-200">Score Options (0.00 - 10.00)</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-start border-collapse" id="matrix-table">
+                    <thead>
+                        <tr class="border-b border-neutral-800 bg-neutral-800/40 text-neutral-300" id="matrix-header">
+                            <th id="ui-matrix-col-option" class="p-3 text-start">Option</th>
+                            </tr>
+                    </thead>
+                    <tbody id="matrix-body">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="bg-neutral-900 border border-neutral-800 p-6 rounded-lg shadow-md">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                <h2 id="ui-leaderboard-header" class="text-xl font-semibold text-neutral-200">Leaderboard</h2>
+                <div class="flex items-center gap-2">
+                    <label id="ui-sort-label" for="sort-select" class="text-sm text-neutral-400">Order by:</label>
+                    <select id="sort-select" onchange="changeSort(this.value)" class="bg-neutral-800 border border-neutral-700 text-neutral-200 rounded p-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-white cursor-pointer">
+                        <option id="ui-sort-desc" value="desc">Highest Score First</option>
+                        <option id="ui-sort-asc" value="asc">Lowest Score First</option>
+                        <option id="ui-sort-alpha" value="alpha">Alphabetical (A-Z)</option>
+                        <option id="ui-sort-custom" value="custom">Custom Order</option>
+                    </select>
+                </div>
+            </div>
+            <ul id="leaderboard" class="space-y-2 text-lg">
+                </ul>
+        </div>
+    </div>
+
+    <div id="help-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex justify-center items-center p-4">
+        <div class="bg-neutral-900 border border-neutral-800 rounded-lg max-w-3xl w-full p-6 text-neutral-200 shadow-2xl relative max-h-[85vh] overflow-y-auto">
+            <button onclick="closeHelpModal()" class="absolute top-4 end-4 text-neutral-400 hover:text-white text-2xl font-bold focus:outline-none">&times;</button>
+            
+            <h2 id="modal-title" class="text-2xl font-bold mb-4 text-white border-b border-neutral-800 pb-2">
+                University Orientation Decision Guide
+            </h2>
+            
+            <div class="space-y-6 text-sm leading-relaxed text-neutral-300">
+                <p id="modal-intro">
+                    Deciding where to spend your future academic years is a major milestone. This interactive guide shows you how to use this Weighted Decision Matrix to find the absolute best university for your profile based on objective, personalized criteria.
+                </p>
+
+                <div>
+                    <h3 id="modal-math-title" class="text-base font-semibold text-white mb-1.5">Mathematical Foundation</h3>
+                    <p id="modal-math-text" class="mb-2">The system multiplies each rating by its designated weight, totals them up, and divides by the combined weights to produce a flawless scientific average score out of 10.00:</p>
+                    <div class="bg-black/40 border border-neutral-800 p-3 rounded font-mono text-center text-white text-xs">
+                        Weighted Score = Sum of (Score * Weight) / Sum of (Weights)
+                    </div>
+                </div>
+
+                <hr class="border-neutral-800">
+
+                <div id="modal-scenario-container"></div>
+
+                <hr class="border-neutral-800">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-neutral-950 p-4 rounded border border-neutral-850 text-start">
+                        <h4 id="modal-tip1-title" class="font-bold text-white mb-1">Public vs Private (Cost)</h4>
+                        <p id="modal-tip1-text" class="text-xs text-neutral-400">If comparing free vs expensive universities, create an "Affordability" criterion. Give State Uni a 10/10 (highly affordable) and Private Uni a 2/10.</p>
+                    </div>
+                    <div class="bg-neutral-950 p-4 rounded border border-neutral-850 text-start">
+                        <h4 id="modal-tip2-title" class="font-bold text-white mb-1">Manual Control</h4>
+                        <p id="modal-tip2-text" class="text-xs text-neutral-400">If the math doesn't align with your gut, select "Custom Order" to manually rearrange universities with interactive up and down buttons.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-neutral-800 flex justify-between items-center text-xs text-neutral-500">
+                <span>© 2026 Karim Fakhfakh</span>
+                <button id="modal-close-btn" onclick="closeHelpModal()" class="bg-white text-black px-4 py-1.5 rounded hover:bg-neutral-200 transition-colors font-semibold">Understood</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center text-neutral-600 text-sm py-8 border-t border-neutral-900 mt-12 w-full">
+        <p id="ui-footer-text">© 2026 Karim Fakhfakh. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
